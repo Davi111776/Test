@@ -1,0 +1,52 @@
+FANATIC STUDIO - Modulo 2 (Hierarquia + Materiais + Assets)  -  portatil
+=========================================================
+NOVIDADES DO MODULO 2
+  - HIERARQUIA PAI/FILHO: arraste um objeto sobre outro no Outliner para virar filho
+    (arraste para o espaco vazio embaixo para tirar do pai). Tambem da pelo campo "Pai"
+    nas Propriedades. Filhos acompanham mover/girar/escalar do pai. Novo objeto "Vazio"
+    (Shift+A > Vazio) serve como grupo/pivo.
+  - MATERIAIS E TEXTURAS: PNG, JPG, BMP e TGA. Painel "Assets" (junto do Console) com
+    miniaturas: clique na textura para aplicar no objeto selecionado. Em Propriedades >
+    Objeto > Material: textura, repeticao (tile) e "sem iluminacao".
+  - UVs: cubo, esfera e plano ja vem com UV; OBJ com UV (vt) tambem funciona.
+  - IMPORTAR: Arquivo > Importar modelo (.obj) / Importar textura (vao para a pasta assets).
+  - Gizmo de eixos colorido no objeto selecionado; "." (ponto) foca no selecionado.
+  - Cenas do Modulo 1 abrem normalmente. O layout dos paineis comeca do zero (layout_m2.ini).
+  - Texturas de exemplo em assets/textures: xadrez, grama, tijolo.
+
+COMO USAR: extraia o ZIP inteiro numa pasta e de dois cliques em FanaticStudio.exe.
+Nao precisa instalar nada. Tudo (projetos, assets, layout) fica dentro da propria pasta.
+Se o Windows avisar "protegeu seu PC", clique em Mais informacoes > Executar assim mesmo
+(o app e novo e nao tem assinatura digital).
+
+ATALHOS NO VIEWPORT
+  Botao do meio: orbitar | Shift + meio: mover | Scroll: zoom | Home: centralizar
+  Clique esquerdo: selecionar
+  Shift+A: adicionar objeto | Shift+D: duplicar | X ou Delete: apagar
+  G / R / S: mover / girar / escalar (aperte X, Y ou Z para travar o eixo)
+  Enter ou clique: confirma | Esc ou botao direito: cancela
+  Ctrl+Z / Ctrl+Shift+Z: desfazer / refazer | Ctrl+S: salvar | Ctrl+N: novo
+
+O QUE JA FUNCIONA NESTE MODULO
+  - Editor com tema estilo Blender, paineis acopláveis (Outliner, Propriedades, Console, Addons)
+  - Viewport 3D: cubo, esfera, plano, luz, camera, malhas .obj
+  - Presets de projeto 2D / 2.5D / 3D
+  - Modos visuais: Realista, Cartoon (3 tons + contorno) e Rascunho (wireframe)
+  - Undo/redo, autosave a cada 60s (Projetos/autosave.fscene)
+  - Cena em texto legivel (.fscene) - da pra abrir no Bloco de Notas
+  - PONTE BLENDER: modelos .obj que cairem na pasta Ponte_Blender entram sozinhos na cena
+  - Exportar pacote do jogo (cena + assets) em Exportados/NomeDoJogo
+  - Lista de addons (.fsaddon) na pasta addons
+
+ADDON DO BLENDER (envia o modelo num clique)
+  1) No Blender 4.0: Edit > Preferences > Add-ons > Install... e escolha
+     Blender_Addon/fanatic_bridge.py, depois ative.
+  2) Nas preferencias do addon, aponte a pasta "Ponte_Blender" desta pasta.
+  3) Na barra lateral (N) aba "Fanatic": selecione o objeto e clique "Enviar pro Fanatic Studio".
+
+AINDA NAO ESTA NESTE MODULO (vem nos proximos)
+  Modo Jogar + exportar EXE, compressao de texturas, scripts C++, fisica, animacao/auto rig,
+  iluminacao avancada/ray tracing/compositor, nodes, APK e app de celular. O carregamento real de addons .fsaddon tambem chega depois.
+
+REQUISITOS: Windows 10/11 64 bits com driver de video com OpenGL (qualquer PC com driver
+instalado serve; o teu Intel Core 5 com 16 GB deve rodar leve).

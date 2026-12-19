@@ -1,0 +1,3 @@
+Pacote do jogo "MeuJogo" gerado pelo Fanatic Studio (Modulo 1).
+Contem a cena (texto legivel) e os assets.
+O runtime que transforma isso em EXE/APK/ZIP de compilacao chega no Modulo 3.
