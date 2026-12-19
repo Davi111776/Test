@@ -26,6 +26,7 @@ Autor: Davi O. · Versão: 0.2.0
    compilador C++, que **não** vêm no ZIP).
 3. **Testes:** `python tests/test_python.py` e
    `g++ -std=c++17 -Isource/fanatic/core source/fanatic/core/FN_version.cc tests/test_version.cc -o t && ./t`
+4. **Build portátil para Windows:** siga [`docs/BUILD_CLOUD.md`](docs/BUILD_CLOUD.md).
 
 ## Dependências
 Blender/UPBGE (GPL). Para o código nativo: CMake e compilador C++17. Nenhuma
@@ -48,13 +49,12 @@ autorização, iniciar o Módulo 2 com o protótipo comparativo de API gráfica.
 
 Licenças e avisos: `docs/LICENSES_AND_THIRD_PARTY.md`. Progresso: `docs/PROGRESS.md`.
 
-
 ## Módulo 2 (Fanatic Renderer)
-`source/fanatic/renderer` (lógica independente de GPU) e `prototype_vulkan/`. Leia `docs/MODULE2_RENDERER.md` primeiro: ele diz o que existe e o que NÃO existe (nada desenha em GPU real ainda). Testes: `bash tests/run_all.sh`.
+`source/fanatic/renderer` (lógica independente de GPU) e `prototype_vulkan/`. Leia
+`docs/MODULE2_RENDERER.md` primeiro: ele diz o que existe e o que NÃO existe (nada
+desenha em GPU real ainda). Testes: `bash tests/run_all.sh`.
 
-
-## Build em nuvem do UPBGE (novo)
-`docs/BUILD_CLOUD.md` + `.github/workflows/build-windows.yml` compilam o UPBGE 0.36.1 com a
-Fanatic no GitHub e entregam um ZIP portátil. **Escrito mas nunca executado.** Modificações no
-código do UPBGE vão em `patches/`. Teste do addon em Blender real: `tests/smoke_in_blender.py`
-(`python tests/smoke_in_blender.py` com o módulo `bpy`, ou `blender -b --python ...`).
+## Build portátil para Windows
+O workflow `.github/workflows/build-windows.yml` compila UPBGE 0.36.1 com o addon
+Fanatic e publica o ZIP como artefato do GitHub Actions. Este projeto fornece um addon
+e módulos C++ para o UPBGE, não um aplicativo independente chamado Fanatic Studio.
