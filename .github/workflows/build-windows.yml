@@ -1,0 +1,109 @@
+name: Fanatic Studio Windows build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout Fanatic Studio
+        uses: actions/checkout@v4
+
+      - name: Checkout UPBGE 0.36.1
+        uses: actions/checkout@v4
+        with:
+          repository: UPBGE/upbge
+          ref: v0.36.1
+          path: upbge
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Check build tools
+        shell: pwsh
+        run: |
+          cmake --version
+          ninja --version
+          svn --version --quiet
+          python --version
+
+      - name: Download UPBGE libraries and addon sources
+        working-directory: upbge
+        shell: pwsh
+        run: python build_files/utils/make_update.py --svn-command svn --no-blender
+
+      - name: Apply Fanatic patches and sources
+        shell: pwsh
+        run: |
+          $patches = Get-ChildItem FanaticStudio/patches -Filter '*.patch' -File | Sort-Object Name
+          foreach ($patch in $patches) {
+            git -C upbge apply $patch.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          python FanaticStudio/tools/apply_to_upbge.py upbge
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Configure portable release build
+        shell: pwsh
+        run: |
+          $installDir = Join-Path $env:RUNNER_TEMP 'FanaticStudio'
+          cmake -S upbge -B build -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_INSTALL_PREFIX="$installDir" `
+            -DWITH_FANATIC=ON `
+            -DWITH_CYCLES=OFF `
+            -DWITH_CYCLES_EMBREE=OFF `
+            -DWITH_CYCLES_OSL=OFF `
+            -DWITH_PLAYER=ON `
+            -DWITH_PYTHON_INSTALL=ON
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Compile and assemble portable application
+        shell: pwsh
+        run: cmake --build build --target install --parallel 2
+
+      - name: Verify executable and Fanatic addon
+        shell: pwsh
+        run: |
+          $installDir = Join-Path $env:RUNNER_TEMP 'FanaticStudio'
+          $blender = Get-ChildItem $installDir -Filter blender.exe -File -Recurse | Select-Object -First 1
+          if (-not $blender) { throw 'Build finished without producing blender.exe.' }
+          & $blender.FullName --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $blender.FullName --background --factory-startup --python-exit-code 1 --python FanaticStudio/tests/smoke_in_blender.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package portable ZIP
+        shell: pwsh
+        run: |
+          $installDir = Join-Path $env:RUNNER_TEMP 'FanaticStudio'
+          @'
+          Fanatic Studio - Windows 64-bit portable build
+
+          Execute blender.exe from this folder to start UPBGE.
+          The Fanatic Studio addon is included; enable it in Edit > Preferences > Add-ons.
+          This build is based on UPBGE 0.36.1.
+          '@ | Set-Content -Encoding utf8 (Join-Path $installDir 'LEIA-ME.txt')
+          Compress-Archive -Path (Join-Path $installDir '*') -DestinationPath (Join-Path $env:RUNNER_TEMP 'FanaticStudio-portable-win64.zip') -CompressionLevel Optimal
+
+      - name: Upload portable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: FanaticStudio-portable-win64
+          path: ${{ runner.temp }}/FanaticStudio-portable-win64.zip
+          if-no-files-found: error
+          retention-days: 30
