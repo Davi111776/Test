@@ -22,6 +22,9 @@ build.
 - Bibliotecas e assets obtidos pelo script oficial de atualização do UPBGE.
 - Build Windows Release com Visual Studio 2022 e Ninja; Cycles fica desativado para
   reduzir o tempo de compilação.
+- A etapa de WebP seleciona os nomes de biblioteca presentes no pacote baixado; se as
+  bibliotecas WebP não estiverem disponíveis, desativa somente o suporte opcional a
+  imagens WebP e registra um aviso no log.
 
 A primeira compilação pode revelar incompatibilidades no código antigo do UPBGE,
 no toolchain atual ou nos servidores de dependências. O ZIP só fica disponível se

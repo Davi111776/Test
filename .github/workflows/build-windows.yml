@@ -46,6 +46,37 @@ jobs:
         shell: pwsh
         run: python build_files/utils/make_update.py --svn-command svn --no-blender
 
+      - name: Resolve WebP library names
+        shell: pwsh
+        run: |
+          $libDir = Join-Path $PWD 'lib/win64_vc15/webp/lib'
+          $legacyNames = @('webp.lib', 'webpdemux.lib', 'webpmux.lib')
+          $renamedNames = @('libwebp.lib', 'libwebpdemux.lib', 'libwebpmux.lib')
+          $missingLegacy = @($legacyNames | Where-Object { -not (Test-Path (Join-Path $libDir $_)) })
+          $missingRenamed = @($renamedNames | Where-Object { -not (Test-Path (Join-Path $libDir $_)) })
+
+          if ($missingLegacy.Count -eq 0) {
+            Write-Host 'Using the WebP library names expected by UPBGE 0.36.1.'
+            'WITH_IMAGE_WEBP=ON' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          } elseif ($missingRenamed.Count -eq 0) {
+            Write-Host 'Adapting UPBGE CMake to the WebP library names provided by the downloaded bundle.'
+            $cmakeFile = 'upbge/build_files/cmake/platform/platform_win32.cmake'
+            $content = Get-Content $cmakeFile -Raw
+            $content = $content.Replace('${LIBDIR}/webp/lib/webp.lib', '${LIBDIR}/webp/lib/libwebp.lib')
+            $content = $content.Replace('${LIBDIR}/webp/lib/webpdemux.lib', '${LIBDIR}/webp/lib/libwebpdemux.lib')
+            $content = $content.Replace('${LIBDIR}/webp/lib/webpmux.lib', '${LIBDIR}/webp/lib/libwebpmux.lib')
+            [System.IO.File]::WriteAllText((Resolve-Path $cmakeFile), $content)
+            'WITH_IMAGE_WEBP=ON' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          } else {
+            Write-Warning 'The WebP libraries are unavailable under either supported naming scheme; disabling optional WebP image support for this build.'
+            if (Test-Path $libDir) {
+              Get-ChildItem $libDir -File | Select-Object -ExpandProperty Name
+            } else {
+              Write-Warning "WebP library directory not found: $libDir"
+            }
+            'WITH_IMAGE_WEBP=OFF' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          }
+
       - name: Apply Fanatic patches and sources
         shell: pwsh
         run: |
@@ -68,6 +99,7 @@ jobs:
             -DWITH_CYCLES=OFF `
             -DWITH_CYCLES_EMBREE=OFF `
             -DWITH_CYCLES_OSL=OFF `
+            -DWITH_IMAGE_WEBP=$env:WITH_IMAGE_WEBP `
             -DWITH_PLAYER=ON `
             -DWITH_PYTHON_INSTALL=ON
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
