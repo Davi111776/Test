@@ -23,6 +23,13 @@ jobs:
           path: upbge
           fetch-depth: 1
 
+      - name: Restore UPBGE dependency cache
+        id: upbge-dependency-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: lib
+          key: windows-upbge-0.36.1-blender-3.6-libraries-v1
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -42,6 +49,7 @@ jobs:
           python --version
 
       - name: Download UPBGE libraries and addon sources
+        id: download-upbge-dependencies
         working-directory: upbge
         shell: pwsh
         run: |
@@ -61,6 +69,13 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw 'SVN cleanup failed after an interrupted dependency download.' }
             Start-Sleep -Seconds ([int]$delaySeconds)
           }
+
+      - name: Save UPBGE dependency cache
+        if: steps.download-upbge-dependencies.outcome == 'success' && steps.upbge-dependency-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: lib
+          key: windows-upbge-0.36.1-blender-3.6-libraries-v1
 
       - name: Resolve WebP library names
         shell: pwsh
