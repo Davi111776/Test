@@ -44,7 +44,23 @@ jobs:
       - name: Download UPBGE libraries and addon sources
         working-directory: upbge
         shell: pwsh
-        run: python build_files/utils/make_update.py --svn-command svn --no-blender
+        run: |
+          $maxAttempts = 5
+          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+            $svnOutput = @()
+            & python build_files/utils/make_update.py --svn-command svn --no-blender 2>&1 | Tee-Object -Variable svnOutput
+            $exitCode = $LASTEXITCODE
+            if ($exitCode -eq 0) { break }
+
+            $rateLimited = ($svnOutput -join "`n") -match '429|Too Many Requests'
+            if (-not $rateLimited -or $attempt -eq $maxAttempts) { exit $exitCode }
+
+            $delaySeconds = [Math]::Min(300, 60 * [Math]::Pow(2, $attempt - 1))
+            Write-Warning "SVN rate-limited the dependency download; retry $($attempt + 1)/$maxAttempts in $delaySeconds seconds."
+            svn cleanup ..\lib\win64_vc15
+            if ($LASTEXITCODE -ne 0) { throw 'SVN cleanup failed after an interrupted dependency download.' }
+            Start-Sleep -Seconds ([int]$delaySeconds)
+          }
 
       - name: Resolve WebP library names
         shell: pwsh

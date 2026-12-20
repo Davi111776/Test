@@ -19,7 +19,8 @@ build.
 - Código oficial do UPBGE na tag `v0.36.1`.
 - Qualquer patch versionado em `patches/*.patch`.
 - Addon e módulos nativos da Fanatic Studio.
-- Bibliotecas e assets obtidos pelo script oficial de atualização do UPBGE.
+- Bibliotecas e assets obtidos pelo script oficial de atualização do UPBGE; a etapa
+  repete o download com espera progressiva se o servidor SVN responder HTTP 429.
 - Build Windows Release com Visual Studio 2022 e Ninja; Cycles fica desativado para
   reduzir o tempo de compilação.
 - A etapa de WebP seleciona os nomes de biblioteca presentes no pacote baixado; se as
