@@ -111,6 +111,8 @@ jobs:
           cmake -S upbge -B build -G Ninja `
             -DCMAKE_BUILD_TYPE=Release `
             -DCMAKE_INSTALL_PREFIX="$installDir" `
+            -DCMAKE_C_FLAGS=/wd5287 `
+            -DCMAKE_CXX_FLAGS=/wd5287 `
             -DWITH_FANATIC=ON `
             -DWITH_CYCLES=OFF `
             -DWITH_CYCLES_EMBREE=OFF `

@@ -22,7 +22,8 @@ build.
 - Bibliotecas e assets obtidos pelo script oficial de atualização do UPBGE; a etapa
   repete o download com espera progressiva se o servidor SVN responder HTTP 429.
 - Build Windows Release com Visual Studio 2022 e Ninja; Cycles fica desativado para
-  reduzir o tempo de compilação.
+  reduzir o tempo de compilação. O aviso antigo do MSVC C5287 é suprimido no build
+  porque o projeto trata avisos como erros e o compilador do runner é mais recente.
 - A etapa de WebP seleciona os nomes de biblioteca presentes no pacote baixado; se as
   bibliotecas WebP não estiverem disponíveis, desativa somente o suporte opcional a
   imagens WebP e registra um aviso no log.
